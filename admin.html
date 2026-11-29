@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة تحكم مشهد وحركة</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--panel:#0f0f10;--line:#26262a;--txt:#e8e9eb;--mut:#8d9198;--chrome:linear-gradient(135deg,#fff 0%,#9aa0a8 40%,#e9ecef 60%,#6b7078 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;line-height:1.7;padding-bottom:96px;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(5,5,5,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-weight:900;font-size:1.05rem;color:#fff;text-decoration:none;white-space:nowrap}
+.logo span{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:20px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.chip.ok{color:#0b0;border-color:#0b03}
+.chip.bad{color:#f66;border-color:#f663}
+h1{font-size:1.25rem;font-weight:900;margin:6px 0 4px}
+h2{font-size:1rem;font-weight:800}
+p.mut,.mut{color:var(--mut);font-size:.88rem}
+a{color:#fff}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:12px 0;overflow:hidden}
+.grp>summary{cursor:pointer;font-weight:800;padding:14px 16px;font-size:.98rem;color:#fff;list-style:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:'+';float:left;color:var(--mut);font-weight:900}
+.grp[open]>summary::after{content:'−'}
+.grp[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:14px 16px}
+label.f{display:block;margin-bottom:14px}
+label.f span{display:block;font-size:.85rem;color:#c9ccd1;margin-bottom:6px;font-weight:600}
+input,textarea{width:100%;font-family:inherit;font-size:16px;color:#fff;background:#161618;border:1px solid var(--line);border-radius:6px;padding:11px 12px;line-height:1.6}
+input:focus,textarea:focus{outline:none;border-color:#6b7078}
+textarea{min-height:74px;resize:vertical}
+input[ltr],textarea[ltr]{direction:ltr;text-align:left}
+.item{background:#131315;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.item .num{font-size:.72rem;color:var(--mut);font-weight:800;margin-bottom:8px}
+.btn{display:inline-block;background:var(--chrome);color:#000;font-weight:800;padding:12px 22px;border-radius:6px;border:0;font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:none;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid #555}
+.btn.sm{padding:8px 14px;font-size:.85rem}
+.btn:disabled{opacity:.5}
+.bar{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(5,5,5,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .inner{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar .btn{flex:1}
+.status{font-size:.8rem;color:var(--mut);margin-top:8px;text-align:center;min-height:20px;line-height:1.5}
+.status.ok{color:#2ecc71}.status.err{color:#ff6b6b}
+ol.steps2{margin:10px 0 14px;padding-inline-start:20px}
+ol.steps2 li{margin-bottom:8px;font-size:.9rem;color:#d5d7da}
+ol.steps2 li b{color:#fff}
+code{background:#161618;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.85rem;direction:ltr;display:inline-block}
+.tok{background:#101012;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:10px}
+.note{background:#1a1408;border:1px solid #4a3a12;color:#e8c877;border-radius:8px;padding:10px 12px;font-size:.82rem;margin-top:12px}
+.hint{font-size:.78rem;color:var(--mut);margin-top:-8px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sec-title{font-size:.8rem;color:var(--mut);font-weight:800;margin:18px 0 8px;letter-spacing:.02em}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="index.html">مشهد <span>وحركة</span></a>
+  <span class="chip" id="chip">جارٍ التحميل…</span>
+</header>
+
+<div class="wrap">
+
+  <h1>لوحة التحكم</h1>
+  <p class="mut">من هنا تعدّل نصوص الصفحة والأسعار واللينكات. اللي بتحفظه بيترفع على الريبو، والصفحة بتتحدّث لوحدها في خلال دقيقة تقريبًا.</p>
+
+  <details class="grp" id="tokSec" open>
+    <summary>1 · التوكن (تعمله مرة واحدة بس)</summary>
+    <div class="body">
+      <p class="mut">التوكن ده زي كلمة سر بسيطة بتخلي اللوحة تقدر تحفظ في ريبو <b>mashhad</b> بس. بيتخزن على المتصفح بتاعك إنت، ومش بيتبعت لحد.</p>
+      <ol class="steps2">
+        <li>افتح جوجل كروم على موبايلك وادخل على <a href="https://github.com" target="_blank" rel="noopener">github.com</a> وسجّل دخول بحساب <b>mashhadwharaka</b>.</li>
+        <li>افتح اللينك ده: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">settings/personal-access-tokens/new</a></li>
+        <li>في خانة <b>Token name</b> اكتب أي اسم، مثلًا: <code>لوحة مشهد</code></li>
+        <li>تحت <b>Expiration</b> اختار مدة (90 يوم مثلًا، أو No expiration لو عايزه يفضل شغال).</li>
+        <li>في <b>Repository access</b> اختار <b>Only select repositories</b> وبعدين اختار <b>mashhad</b> من اللستة.</li>
+        <li>افتح <b>Repository permissions</b>، دوّر على <b>Contents</b>، وغيّرها لـ <b>Read and write</b>.</li>
+        <li>انزل تحت خالص واضغط <b>Generate token</b>. جيت هاب ممكن يطلب منك الباسورد عشان يتأكد إنك إنت — ده طبيعي.</li>
+        <li>هيظهرلك كود طويل بيبدأ بـ <code>github_pat_</code> — اضغط زرار النسخ اللي جنبه.</li>
+        <li>ارجع هنا، الصق الكود في الخانة اللي تحت، واضغط <b>احفظ التوكن</b>. خلاص، مش هتحتاجه تاني.</li>
+      </ol>
+      <div class="tok">
+        <label class="f" style="margin-bottom:10px">
+          <span>التوكن</span>
+          <input type="password" id="tokenIn" ltr placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+        </label>
+        <div class="row">
+          <button class="btn sm" id="saveTok">احفظ التوكن</button>
+          <button class="btn sm ghost" id="clearTok">امسح التوكن من الجهاز</button>
+        </div>
+      </div>
+      <div class="note">التوكن ده بيدّي صلاحية كتابة على الريبو، فمتبعتوش لحد ومتحطوش في أي كود. لو حسّيت إنه اتكشف، ارجع لنفس الصفحة في جيت هاب واعمله Revoke واعمل واحد جديد.</div>
+    </div>
+  </details>
+
+  <details class="grp">
+    <summary>2 · طريقة الحفظ من غير توكن (احتياطي)</summary>
+    <div class="body">
+      <p class="mut">لو التوكن مش راضي يشتغل، تقدر تنزّل المحتوى على جيت هاب بإيدك في 4 خطوات:</p>
+      <ol class="steps2">
+        <li>عدّل اللي إنت عايزه في اللوحة، وبعدين اضغط <b>نسخ المحتوى</b> تحت.</li>
+        <li>افتح <a href="https://github.com/mashhadwharaka/mashhad/edit/main/content.json" target="_blank" rel="noopener">محرر content.json</a>.</li>
+        <li>امسح اللي موجود في المحرر، والصق اللي نسخته.</li>
+        <li>اضغط <b>Commit changes</b> وبعدين <b>Commit changes</b> تاني. استنى دقيقة وافتح الصفحة.</li>
+      </ol>
+      <div class="row"><button class="btn sm ghost" id="copyJson">نسخ المحتوى</button></div>
+    </div>
+  </details>
+
+  <div class="sec-title">محتوى الصفحة</div>
+  <div id="form"></div>
+
+  <details class="grp">
+    <summary>مش موجود في اللوحة (بيتعدّل من الكود)</summary>
+    <div class="body">
+      <p class="mut">عشان نضمن إن التصميم مايتكسرش، الحاجات دي لسه بتتعدّل من ملف <code>index.html</code>:</p>
+      <ol class="steps2">
+        <li>لستة الـ24 حزمة (أسماء الحزم وترتيبها).</li>
+        <li>الـ10 استايلات البصرية ووصف كل واحد فيهم.</li>
+        <li>تفاصيل شكل الصفحة نفسها (الألوان، الخطوط، التصميم) والفيديو نفسه (تقدر بس تغيّر لينكه من فوق).</li>
+        <li>عنوان الصفحة ووصفها اللي بيظهروا في جوجل (meta).</li>
+      </ol>
+    </div>
+  </details>
+
+  <p class="mut" style="margin-top:16px;font-size:.8rem">آخر تعديل على المحتوى: <span id="lastEdit">—</span></p>
+
+</div>
+
+<div class="bar">
+  <div class="inner">
+    <button class="btn" id="saveBtn">حفظ ونشر</button>
+    <a class="btn ghost sm" href="index.html" target="_blank" rel="noopener">افتح الصفحة</a>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var OWNER = 'mashhadwharaka', REPO = 'mashhad', BRANCH = 'main', FILE = 'content.json';
+  var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+  var RAW = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + FILE;
+  var LIVE = 'https://mashhadwharaka.github.io/mashhad/content.json';
+  var TOKEN_KEY = 'mashhad_token_v1';
+  var sha = null, loaded = null;
+
+  var SCHEMA = [
+    { id: 'hero', title: 'الهيرو (أول حاجة بتظهر)', fields: [
+      { p: 'hero.eyebrow', l: 'السطر الصغير فوق العنوان' },
+      { p: 'hero.title_1', l: 'العنوان — السطر الأول' },
+      { p: 'hero.title_2', l: 'العنوان — السطر التاني (اللي بالفضي)' },
+      { p: 'hero.lead', l: 'الوصف تحت العنوان', t: 'area' },
+      { p: 'hero.btn', l: 'نص زرار الطلب' },
+      { p: 'hero.note', l: 'الملاحظة تحت الزرار' },
+      { p: 'header.btn', l: 'نص الزرار اللي فوق خالص (الهيدر)' }
+    ]},
+    { id: 'sections', title: 'عناوين الأقسام والنصوص', fields: [
+      { p: 'inside.title', l: 'عنوان «إيه اللي جوه»' },
+      { p: 'inside.sub', l: 'سطر تحت العنوان (1)' },
+      { p: 'inside.sub2', l: 'سطر تحت العنوان (2)', t: 'area' },
+      { p: 'inside.packs_title', l: 'عنوان لستة الحزم' },
+      { p: 'inside.card1_title', l: 'عنوان كارت «أقسام إضافية»' },
+      { p: 'inside.card2_title', l: 'عنوان كارت «المؤثرات الصوتية»' },
+      { p: 'styles.title', l: 'عنوان «الأنماط العشرة»' },
+      { p: 'styles.sub', l: 'سطر تحت «الأنماط العشرة»' },
+      { p: 'compare.title', l: 'عنوان «شوف الفرق بنفسك»' },
+      { p: 'compare.sub', l: 'سطر تحت «شوف الفرق بنفسك»', t: 'area' },
+      { p: 'compare.channel_text', l: 'نص لينك القناة اللي جنب الفيديو' },
+      { p: 'usage.title', l: 'عنوان «إزاي تستخدم المكتبة»' },
+      { p: 'pricing.title', l: 'عنوان «الأسعار»' },
+      { p: 'pricing.sub', l: 'سطر تحت «الأسعار»', t: 'area' },
+      { p: 'how.title', l: 'عنوان «إزاي بتشتغل»' },
+      { p: 'pay.title', l: 'عنوان «طرق الدفع»' },
+      { p: 'faq.title', l: 'عنوان «أسئلة بتتسأل»' },
+      { p: 'footer.btn', l: 'نص زرار الفوتر' },
+      { p: 'footer.channel_text', l: 'نص لينك القناة في الفوتر' }
+    ]},
+    { id: 'stats', title: 'الأرقام الأربعة', list: { p: 'stats', keys: [ { k: 'num', l: 'الرقم' }, { k: 'label', l: 'النص' } ] } },
+    { id: 'prices', title: 'الأسعار', fields: [
+      { p: 'pricing.v1.name', l: 'V1 — الاسم' },
+      { p: 'pricing.v1.price', l: 'V1 — السعر بالجنيه' },
+      { p: 'pricing.v1.old', l: 'V1 — السعر بعد العرض (بيظهر مشطوب)' },
+      { p: 'pricing.v1.inc', l: 'V1 — سطر اللي جواه' },
+      { p: 'pricing.v1.btn', l: 'V1 — نص الزرار' },
+      { p: 'pricing.v2.name', l: 'V2 — الاسم' },
+      { p: 'pricing.v2.price', l: 'V2 — السعر بالجنيه' },
+      { p: 'pricing.v2.old', l: 'V2 — السعر بعد العرض (بيظهر مشطوب)' },
+      { p: 'pricing.v2.inc', l: 'V2 — سطر اللي جواه' },
+      { p: 'pricing.v2.btn', l: 'V2 — نص الزرار' }
+    ]},
+    { id: 'links', title: 'اللينكات', fields: [
+      { p: 'links.order', l: 'لينك الطلب (تيليجرام)', t: 'ltr' },
+      { p: 'links.channel', l: 'لينك القناة', t: 'ltr' },
+      { p: 'links.video', l: 'لينك فيديو المقارنة', t: 'ltr' },
+      { p: 'pay.btn', l: 'نص زرار «بعت السكرين على تيليجرام»' }
+    ]},
+    { id: 'pay', title: 'أرقام الدفع', fields: [
+      { p: 'pay.instapay', l: 'إنستاباي', t: 'ltr' },
+      { p: 'pay.orange', l: 'أورانج كاش', t: 'ltr' }
+    ]},
+    { id: 'usage', title: 'خطوات «إزاي تستخدم المكتبة»', list: { p: 'usage.steps', keys: [ { k: 'title', l: 'عنوان الخطوة' }, { k: 'text', l: 'الشرح', t: 'area' } ] } },
+    { id: 'how', title: 'خطوات «إزاي بتشتغل»', list: { p: 'how.steps', keys: [ { k: 'title', l: 'عنوان الخطوة' }, { k: 'text', l: 'الشرح', t: 'area' } ] } },
+    { id: 'faq', title: 'الأسئلة الشائعة', list: { p: 'faq.items', keys: [ { k: 'q', l: 'السؤال' }, { k: 'a', l: 'الجواب', t: 'area' } ], addable: true, removable: true } }
+  ];
+
+  var $ = function (s) { return document.querySelector(s); };
+  function getPath(o, p) {
+    var parts = p.split('.'), cur = o, i;
+    for (i = 0; i < parts.length; i++) { if (cur == null) return null; cur = cur[parts[i]]; }
+    return cur == null ? null : cur;
+  }
+  function setPath(o, p, v) {
+    var parts = p.split('.'), cur = o, i;
+    for (i = 0; i < parts.length - 1; i++) {
+      if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = v;
+  }
+  function status(msg, cls) {
+    var el = $('#status');
+    el.textContent = msg || '';
+    el.className = 'status' + (cls ? ' ' + cls : '');
+  }
+  function chip(text, cls) {
+    var el = $('#chip');
+    el.textContent = text;
+    el.className = 'chip' + (cls ? ' ' + cls : '');
+  }
+
+  function makeField(f, val) {
+    var lab = document.createElement('label');
+    lab.className = 'f';
+    var sp = document.createElement('span');
+    sp.textContent = f.l;
+    lab.appendChild(sp);
+    var inp;
+    if (f.t === 'area') {
+      inp = document.createElement('textarea');
+      inp.rows = 3;
+    } else {
+      inp = document.createElement('input');
+      inp.type = 'text';
+    }
+    if (f.t === 'ltr') inp.setAttribute('ltr', '');
+    inp.setAttribute('data-p', f.p);
+    inp.value = val == null ? '' : String(val);
+    lab.appendChild(inp);
+    return lab;
+  }
+
+  function render(content) {
+    var form = $('#form');
+    form.textContent = '';
+    SCHEMA.forEach(function (g) {
+      var d = document.createElement('details');
+      d.className = 'grp';
+      var s = document.createElement('summary');
+      s.textContent = g.title;
+      d.appendChild(s);
+      var body = document.createElement('div');
+      body.className = 'body';
+      if (g.fields) {
+        g.fields.forEach(function (f) { body.appendChild(makeField(f, getPath(content, f.p))); });
+      }
+      if (g.list) {
+        var box = document.createElement('div');
+        box.setAttribute('data-list', g.list.p);
+        var arr = getPath(content, g.list.p) || [];
+        arr.forEach(function (item) { box.appendChild(makeItem(g.list, item)); });
+        body.appendChild(box);
+        if (g.list.addable) {
+          var add = document.createElement('button');
+          add.className = 'btn sm ghost';
+          add.textContent = '+ أضف سؤال';
+          add.addEventListener('click', function (e) {
+            e.preventDefault();
+            box.appendChild(makeItem(g.list, {}));
+          });
+          body.appendChild(add);
+        }
+      }
+      d.appendChild(body);
+      form.appendChild(d);
+    });
+  }
+
+  function makeItem(list, item) {
+    var card = document.createElement('div');
+    card.className = 'item';
+    list.keys.forEach(function (k) {
+      var lab = document.createElement('label');
+      lab.className = 'f';
+      var sp = document.createElement('span');
+      sp.textContent = k.l;
+      lab.appendChild(sp);
+      var inp = k.t === 'area' ? document.createElement('textarea') : document.createElement('input');
+      if (k.t === 'area') inp.rows = 2;
+      if (k.t === 'ltr') inp.setAttribute('ltr', '');
+      inp.setAttribute('data-k', k.k);
+      inp.value = item && item[k.k] != null ? String(item[k.k]) : '';
+      lab.appendChild(inp);
+      card.appendChild(lab);
+    });
+    if (list.removable) {
+      var del = document.createElement('button');
+      del.className = 'btn sm ghost';
+      del.textContent = 'امسح';
+      del.addEventListener('click', function (e) {
+        e.preventDefault();
+        card.parentNode.removeChild(card);
+      });
+      card.appendChild(del);
+    }
+    return card;
+  }
+
+  function collect() {
+    var out = { version: 1 };
+    SCHEMA.forEach(function (g) {
+      if (g.fields) {
+        g.fields.forEach(function (f) {
+          var el = document.querySelector('[data-p="' + f.p + '"]');
+          setPath(out, f.p, el ? el.value.trim() : '');
+        });
+      }
+      if (g.list) {
+        var arr = [];
+        Array.prototype.forEach.call(document.querySelectorAll('[data-list="' + g.list.p + '"] .item'), function (card) {
+          var o = {};
+          Array.prototype.forEach.call(card.querySelectorAll('[data-k]'), function (inp) {
+            o[inp.getAttribute('data-k')] = inp.value.trim();
+          });
+          arr.push(o);
+        });
+        setPath(out, g.list.p, arr);
+      }
+    });
+    out.updated_at = new Date().toISOString();
+    return out;
+  }
+
+  function b64(str) {
+    var bytes = new TextEncoder().encode(str), bin = '', i;
+    for (i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function hdr(token) {
+    return {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json'
+    };
+  }
+
+  function errMsg(code, body) {
+    if (code === 401) return 'التوكن مش مقبول. اتأكد إنك نسخته كامل (بيبدأ بـ github_pat_) وإنه لسه مش منتهي.';
+    if (code === 403) return 'التوكن مش عنده صلاحية كتابة. ارجع لجيت هاب وتأكد إن Contents = Read and write.';
+    if (code === 404) return 'جيت هاب مش لاقي الريبو أو الملف بالتوكن ده. اتأكد إن التوكن مختار عليه ريبو mashhad.';
+    if (code === 409 || code === 422) return 'حصل تعارض في التحديث، جرّب تحفظ تاني.';
+    return 'حصل خطأ (' + code + '). ' + ((body && body.message) || '');
+  }
+
+  function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setToken(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
+  function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+
+  function readRemote(token) {
+    if (!token) return fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('raw ' + r.status);
+      return r.json().then(function (c) { return { content: c, sha: null }; });
+    });
+    return fetch(API + '/contents/' + FILE + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: hdr(token), cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error('auth ' + r.status);
+        if (!r.ok) throw new Error('api ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        var txt = decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))));
+        return { content: JSON.parse(txt), sha: j.sha };
+      });
+  }
+
+  function loadForm() {
+    var token = getToken();
+    chip('جارٍ التحميل…');
+    readRemote(token).then(function (res) {
+      loaded = res.content;
+      sha = res.sha;
+      render(loaded);
+      chip(token ? 'متصل ✓' : 'محتاج توكن', token ? 'ok' : 'bad');
+      if (!token) $('#tokSec').open = true; else $('#tokSec').open = false;
+      $('#lastEdit').textContent = loaded && loaded.updated_at ? new Date(loaded.updated_at).toLocaleString('ar-EG') : '—';
+    }).catch(function (e) {
+      chip('مشكلة في التحميل', 'bad');
+      status('مش قادر أقرا المحتوى الحالي (' + e.message + '). لو التوكن غلط، امسحه وجرّب تاني.', 'err');
+      render(loaded || {});
+    });
+  }
+
+  function pollLive(stamp) {
+    var tries = 0;
+    status('اتحفظ ✓ — بستنى الصفحة الحية تتحدّث…', 'ok');
+    var t = setInterval(function () {
+      tries++;
+      fetch(LIVE + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (c) {
+          if (c && c.updated_at === stamp) {
+            clearInterval(t);
+            status('تم النشر ✓ الصفحة الحية اتحدّثت. افتحها وشوف.', 'ok');
+          }
+        })
+        .catch(function () {});
+      if (tries > 24) {
+        clearInterval(t);
+        status('اتحفظ ✓ — بس الصفحة لسه بتتحدّث. استنى دقيقة كمان وافتحها.', 'ok');
+      }
+    }, 5000);
+  }
+
+  function doSave() {
+    var token = getToken();
+    if (!token) {
+      status('محتاج تلزق التوكن الأول (القسم اللي فوق).', 'err');
+      $('#tokSec').open = true;
+      $('#tokSec').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    var data = collect();
+    var missing = [];
+    if (!getPath(data, 'links.order')) missing.push('لينك الطلب');
+    if (!getPath(data, 'links.channel')) missing.push('لينك القناة');
+    if (!getPath(data, 'pricing.v1.price')) missing.push('سعر V1');
+    if (!getPath(data, 'pricing.v2.price')) missing.push('سعر V2');
+    if (missing.length) {
+      status('ناقص: ' + missing.join('، '), 'err');
+      return;
+    }
+    var json = JSON.stringify(data, null, 2) + '\n';
+    var btn = $('#saveBtn');
+    btn.disabled = true;
+    status('بتحفظ…');
+
+    var body = {
+      message: 'تحديث محتوى الصفحة من لوحة التحكم',
+      content: b64(json),
+      branch: BRANCH
+    };
+    if (sha) body.sha = sha;
+
+    fetch(API + '/contents/' + FILE, { method: 'PUT', headers: hdr(token), body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, code: r.status, j: j }; });
+      })
+      .then(function (res) {
+        if (!res.ok) throw new Error(errMsg(res.code, res.j));
+        sha = res.j.content && res.j.content.sha ? res.j.content.sha : sha;
+        btn.disabled = false;
+        pollLive(data.updated_at);
+      })
+      .catch(function (e) {
+        btn.disabled = false;
+        status(e.message || 'مش عارف أحفظ. جرّب تاني.', 'err');
+      });
+  }
+
+  $('#saveBtn').addEventListener('click', function (e) { e.preventDefault(); doSave(); });
+
+  $('#saveTok').addEventListener('click', function (e) {
+    e.preventDefault();
+    var v = $('#tokenIn').value.trim();
+    if (!v) { status('الصق التوكن الأول.', 'err'); return; }
+    setToken(v);
+    $('#tokenIn').value = '';
+    chip('متصل ✓', 'ok');
+    status('التوكن اتخزن على الجهاز ✓');
+    loadForm();
+  });
+
+  $('#clearTok').addEventListener('click', function (e) {
+    e.preventDefault();
+    clearToken();
+    chip('محتاج توكن', 'bad');
+    status('التوكن اتمسح من الجهاز.');
+  });
+
+  $('#copyJson').addEventListener('click', function (e) {
+    e.preventDefault();
+    var json = JSON.stringify(collect(), null, 2);
+    var done = function () { status('اتنسخ ✓ افتح محرر content.json والصقه.', 'ok'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(done, function () { window.prompt('انسخ النص ده:', json); });
+    } else {
+      window.prompt('انسخ النص ده:', json);
+    }
+  });
+
+  if (getToken()) $('#tokenIn').placeholder = 'التوكن متخزن ✓ (لو عايز تغيّره الصق الجديد)';
+  loadForm();
+})();
+</script>
+</body>
+</html>
