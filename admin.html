@@ -468,9 +468,14 @@ ol.steps2 a{overflow-wrap:anywhere;word-break:break-word}
       content: b64(json),
       branch: BRANCH
     };
-    if (sha) body.sha = sha;
 
-    fetch(API + '/contents/' + FILE, { method: 'PUT', headers: hdr(token), body: JSON.stringify(body) })
+    (sha ? Promise.resolve(sha) : fetch(API + '/contents/' + FILE + '?ref=' + BRANCH, { headers: hdr(token), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.sha ? j.sha : null; }))
+      .then(function (currentSha) {
+        if (currentSha) body.sha = currentSha;
+        return fetch(API + '/contents/' + FILE, { method: 'PUT', headers: hdr(token), body: JSON.stringify(body) });
+      })
       .then(function (r) {
         return r.json().then(function (j) { return { ok: r.ok, code: r.status, j: j }; });
       })
