@@ -52,7 +52,8 @@ input[ltr],textarea[ltr]{direction:ltr;text-align:left}
 ol.steps2{margin:10px 0 14px;padding-inline-start:20px}
 ol.steps2 li{margin-bottom:8px;font-size:.9rem;color:#d5d7da}
 ol.steps2 li b{color:#fff}
-code{background:#161618;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.85rem;direction:ltr;display:inline-block}
+code{background:#161618;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.85rem;direction:ltr;display:inline-block;max-width:100%;overflow-wrap:anywhere;word-break:break-word;text-align:left}
+ol.steps2 a{overflow-wrap:anywhere;word-break:break-word}
 .tok{background:#101012;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:10px}
 .note{background:#1a1408;border:1px solid #4a3a12;color:#e8c877;border-radius:8px;padding:10px 12px;font-size:.82rem;margin-top:12px}
 .hint{font-size:.78rem;color:var(--mut);margin-top:-8px;margin-bottom:12px}
@@ -377,11 +378,15 @@ code{background:#161618;border:1px solid var(--line);border-radius:4px;padding:1
   function setToken(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
   function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 
-  function readRemote(token) {
-    if (!token) return fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+  function readRaw() {
+    return fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('raw ' + r.status);
       return r.json().then(function (c) { return { content: c, sha: null }; });
     });
+  }
+
+  function readRemote(token) {
+    if (!token) return readRaw();
     return fetch(API + '/contents/' + FILE + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: hdr(token), cache: 'no-store' })
       .then(function (r) {
         if (r.status === 401 || r.status === 403) throw new Error('auth ' + r.status);
@@ -405,9 +410,12 @@ code{background:#161618;border:1px solid var(--line);border-radius:4px;padding:1
       if (!token) $('#tokSec').open = true; else $('#tokSec').open = false;
       $('#lastEdit').textContent = loaded && loaded.updated_at ? new Date(loaded.updated_at).toLocaleString('ar-EG') : '—';
     }).catch(function (e) {
-      chip('مشكلة في التحميل', 'bad');
-      status('مش قادر أقرا المحتوى الحالي (' + e.message + '). لو التوكن غلط، امسحه وجرّب تاني.', 'err');
-      render(loaded || {});
+      chip('مشكلة في التوكن', 'bad');
+      status('التوكن مش شغال (' + e.message + '). عرضتلك آخر نسخة محفوظة من غير التوكن — امسح التوكن وجرّب تلزقه تاني.', 'err');
+      readRaw().then(function (res) {
+        loaded = res.content;
+        render(loaded);
+      }).catch(function () { render(loaded || {}); });
     });
   }
 
